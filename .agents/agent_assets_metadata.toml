@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "ItjByUsZckIVWcFWAXzEP"
+uri = "file://artifacts/sri-shankar-store/public/images/hero-banner.png"
+type = "image"
+title = "Indian retail store hero banner"
+
+[[generated]]
+id = "0ansQn2aDaMJI5EMQFiTa"
+uri = "file://artifacts/sri-shankar-store/public/images/category-saree.png"
+type = "image"
+title = "Womens Saree category image"
+
+[[generated]]
+id = "xK0jGlmBV5eeZM4rrMceA"
+uri = "file://artifacts/sri-shankar-store/public/images/category-kurta.png"
+type = "image"
+title = "Mens Kurta category image"
+
+[[generated]]
+id = "kz5B7g2LYc_VhQI9LkM5O"
+uri = "file://artifacts/sri-shankar-store/public/images/category-kids.png"
+type = "image"
+title = "Kids wear category image"
