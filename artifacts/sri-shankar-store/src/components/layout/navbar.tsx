@@ -163,7 +163,7 @@ export function Navbar() {
             </Link>
             <div className="hidden sm:block">
               {user ? (
-                <Link href={user.role === 'admin' ? '/admin' : '/orders'} className="flex items-center gap-2 hover:text-secondary transition-colors">
+                <Link href={user.role === 'admin' ? '/admin' : '/account'} className="flex items-center gap-2 hover:text-secondary transition-colors">
                   <User className="h-5 w-5" />
                   <span className="text-sm font-medium">{user.name.split(' ')[0]}</span>
                 </Link>
@@ -231,7 +231,7 @@ export function Navbar() {
               ))}
 
               {user ? (
-                <Link href={user.role === 'admin' ? '/admin' : '/orders'} className="py-3 border-b border-primary-foreground/10 flex items-center gap-2">
+                <Link href={user.role === 'admin' ? '/admin' : '/account'} className="py-3 border-b border-primary-foreground/10 flex items-center gap-2">
                   <User className="h-5 w-5" /> My Account
                 </Link>
               ) : (

@@ -13,7 +13,9 @@ import Wishlist from "@/pages/wishlist";
 import Checkout from "@/pages/checkout";
 import OrderConfirmation from "@/pages/order-confirmation";
 import Login from "@/pages/login";
-import Register from "@/pages/register";
+import Register from 
+  "@/pages/register";
+import Account from "@/pages/account";
 import ForgotPassword from "@/pages/forgot-password";
 import AdminDashboard from "@/pages/admin/dashboard";
 import AdminProducts from "@/pages/admin/products";
@@ -45,7 +47,8 @@ function Router() {
           <Route path="/admin/orders" component={AdminOrders} />
           <Route path="/admin/categories" component={AdminCategories} />
           <Route path="/admin/banners" component={AdminBanners} />
-          <Route component={NotFound} />
+          
+          <Route path="/account" component={Account} /><Route component={NotFound} />
         </Switch>
       </main>
 
