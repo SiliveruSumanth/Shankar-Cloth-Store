@@ -88,17 +88,15 @@ export default function Login() {
             </Button>
           </form>
 
-          <p className="text-center text-sm text-muted-foreground mt-6">
-            Don't have an account?{" "}
-            <Link href="/register" className="text-primary font-semibold hover:underline">
-              Register here
+          <div className="flex items-center justify-between mt-4 text-sm">
+            <Link href="/forgot-password" className="text-primary hover:underline font-medium">
+              Forgot Password?
             </Link>
-          </p>
+            <Link href="/register" className="text-muted-foreground hover:text-primary transition-colors">
+              New here? Register
+            </Link>
+          </div>
         </div>
-
-        <p className="text-center text-xs text-muted-foreground mt-6">
-          Admin login: admin@srishankar.com / admin123
-        </p>
       </div>
     </div>
   );

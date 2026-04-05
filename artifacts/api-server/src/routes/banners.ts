@@ -7,19 +7,22 @@ import {
   UpdateBannerBody,
   DeleteBannerParams,
 } from "@workspace/api-zod";
+import { requireAdmin } from "../middleware/require-admin";
 
 const router: IRouter = Router();
 
 router.get("/banners", async (_req, res): Promise<void> => {
   const banners = await db.select().from(bannersTable).where(eq(bannersTable.active, true)).orderBy(asc(bannersTable.sortOrder));
-  res.json(banners.map(b => ({
-    ...b,
-    subtitle: b.subtitle ?? null,
-    linkUrl: b.linkUrl ?? null,
-  })));
+  res.json(banners.map(b => ({ ...b, subtitle: b.subtitle ?? null, linkUrl: b.linkUrl ?? null })));
 });
 
-router.post("/banners", async (req, res): Promise<void> => {
+// Admin: get ALL banners including inactive
+router.get("/admin/banners", requireAdmin, async (_req, res): Promise<void> => {
+  const banners = await db.select().from(bannersTable).orderBy(asc(bannersTable.sortOrder));
+  res.json(banners.map(b => ({ ...b, subtitle: b.subtitle ?? null, linkUrl: b.linkUrl ?? null })));
+});
+
+router.post("/banners", requireAdmin, async (req, res): Promise<void> => {
   const parsed = CreateBannerBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -37,7 +40,7 @@ router.post("/banners", async (req, res): Promise<void> => {
   res.status(201).json({ ...banner, subtitle: banner.subtitle ?? null, linkUrl: banner.linkUrl ?? null });
 });
 
-router.patch("/banners/:id", async (req, res): Promise<void> => {
+router.patch("/banners/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = UpdateBannerParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -64,7 +67,7 @@ router.patch("/banners/:id", async (req, res): Promise<void> => {
   res.json({ ...banner, subtitle: banner.subtitle ?? null, linkUrl: banner.linkUrl ?? null });
 });
 
-router.delete("/banners/:id", async (req, res): Promise<void> => {
+router.delete("/banners/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = DeleteBannerParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

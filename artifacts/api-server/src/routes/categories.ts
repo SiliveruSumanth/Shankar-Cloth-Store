@@ -7,6 +7,7 @@ import {
   UpdateCategoryBody,
   DeleteCategoryParams,
 } from "@workspace/api-zod";
+import { requireAdmin } from "../middleware/require-admin";
 
 const router: IRouter = Router();
 
@@ -26,7 +27,7 @@ router.get("/categories", async (_req, res): Promise<void> => {
   res.json(categories.map(c => ({ ...c, productCount: Number(c.productCount) })));
 });
 
-router.post("/categories", async (req, res): Promise<void> => {
+router.post("/categories", requireAdmin, async (req, res): Promise<void> => {
   const parsed = CreateCategoryBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -37,7 +38,7 @@ router.post("/categories", async (req, res): Promise<void> => {
   res.status(201).json({ ...category, productCount: 0 });
 });
 
-router.patch("/categories/:id", async (req, res): Promise<void> => {
+router.patch("/categories/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = UpdateCategoryParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -69,7 +70,7 @@ router.patch("/categories/:id", async (req, res): Promise<void> => {
   res.json({ ...category, productCount: Number(countResult.count) });
 });
 
-router.delete("/categories/:id", async (req, res): Promise<void> => {
+router.delete("/categories/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = DeleteCategoryParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });

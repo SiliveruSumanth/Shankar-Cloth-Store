@@ -1,4 +1,4 @@
-import { useListBanners, useCreateBanner, useUpdateBanner, useDeleteBanner, getListBannersQueryKey } from "@workspace/api-client-react";
+import { useCreateBanner, useUpdateBanner, useDeleteBanner } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -6,15 +6,24 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Trash2, Pencil, Plus, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { getAuthHeaders } from "@/hooks/use-auth";
+
+const ADMIN_BANNERS_KEY = ["admin", "banners"];
+
+async function fetchAllBanners() {
+  const res = await fetch("/api/admin/banners", { headers: getAuthHeaders() });
+  if (!res.ok) throw new Error("Failed to fetch banners");
+  return res.json();
+}
 
 type BannerForm = { title: string; subtitle: string; imageUrl: string; linkUrl: string; active: boolean; sortOrder: string };
 const defaultForm: BannerForm = { title: "", subtitle: "", imageUrl: "", linkUrl: "", active: true, sortOrder: "0" };
 
 export default function AdminBanners() {
   const queryClient = useQueryClient();
-  const { data: banners, isLoading } = useListBanners({ query: { queryKey: getListBannersQueryKey() } });
+  const { data: banners, isLoading } = useQuery({ queryKey: ADMIN_BANNERS_KEY, queryFn: fetchAllBanners });
   const createBanner = useCreateBanner();
   const updateBanner = useUpdateBanner();
   const deleteBanner = useDeleteBanner();
@@ -38,19 +47,19 @@ export default function AdminBanners() {
     if (editingId) {
       updateBanner.mutate(
         { id: editingId, data },
-        { onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListBannersQueryKey() }); setDialogOpen(false); } }
+        { onSuccess: () => { queryClient.invalidateQueries({ queryKey: ADMIN_BANNERS_KEY }); setDialogOpen(false); } }
       );
     } else {
       createBanner.mutate(
         { data },
-        { onSuccess: () => { queryClient.invalidateQueries({ queryKey: getListBannersQueryKey() }); setDialogOpen(false); } }
+        { onSuccess: () => { queryClient.invalidateQueries({ queryKey: ADMIN_BANNERS_KEY }); setDialogOpen(false); } }
       );
     }
   };
 
   const handleDelete = (id: number) => {
     if (!confirm("Delete this banner?")) return;
-    deleteBanner.mutate({ id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: getListBannersQueryKey() }) });
+    deleteBanner.mutate({ id }, { onSuccess: () => queryClient.invalidateQueries({ queryKey: ADMIN_BANNERS_KEY }) });
   };
 
   return (

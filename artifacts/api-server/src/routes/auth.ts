@@ -1,14 +1,11 @@
 import { Router, type IRouter } from "express";
 import { eq } from "drizzle-orm";
-import { db, usersTable } from "@workspace/db";
+import { db, pool, usersTable } from "@workspace/db";
 import crypto from "crypto";
-import { Pool } from "pg";
 import {
   LoginBody,
   RegisterBody,
 } from "@workspace/api-zod";
-
-const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 
 function generateOtp(): string {
   return Math.floor(100000 + Math.random() * 900000).toString();

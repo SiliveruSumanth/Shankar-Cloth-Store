@@ -9,6 +9,7 @@ import {
   UpdateProductParams,
   DeleteProductParams,
 } from "@workspace/api-zod";
+import { requireAdmin } from "../middleware/require-admin";
 
 const router: IRouter = Router();
 
@@ -165,7 +166,7 @@ router.get("/products/:id", async (req, res): Promise<void> => {
   res.json({ ...product, createdAt: product.createdAt.toISOString(), categoryName: product.categoryName ?? null });
 });
 
-router.post("/products", async (req, res): Promise<void> => {
+router.post("/products", requireAdmin, async (req, res): Promise<void> => {
   const parsed = CreateProductBody.safeParse(req.body);
   if (!parsed.success) {
     res.status(400).json({ error: parsed.error.message });
@@ -183,7 +184,7 @@ router.post("/products", async (req, res): Promise<void> => {
   res.status(201).json({ ...full!, createdAt: full!.createdAt.toISOString(), categoryName: full!.categoryName ?? null });
 });
 
-router.patch("/products/:id", async (req, res): Promise<void> => {
+router.patch("/products/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = UpdateProductParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
@@ -211,7 +212,7 @@ router.patch("/products/:id", async (req, res): Promise<void> => {
   res.json({ ...full!, createdAt: full!.createdAt.toISOString(), categoryName: full!.categoryName ?? null });
 });
 
-router.delete("/products/:id", async (req, res): Promise<void> => {
+router.delete("/products/:id", requireAdmin, async (req, res): Promise<void> => {
   const params = DeleteProductParams.safeParse(req.params);
   if (!params.success) {
     res.status(400).json({ error: params.error.message });
