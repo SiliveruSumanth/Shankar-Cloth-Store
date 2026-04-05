@@ -1,5 +1,5 @@
 import { Router, type IRouter } from "express";
-import { eq, and, gte, lte, ilike, sql } from "drizzle-orm";
+import { eq, and, gte, lte, ilike, inArray, sql } from "drizzle-orm";
 import { db, productsTable, categoriesTable } from "@workspace/db";
 import {
   ListProductsQueryParams,
@@ -50,7 +50,10 @@ router.get("/products", async (req, res): Promise<void> => {
   if (category) {
     const [cat] = await db.select().from(categoriesTable).where(ilike(categoriesTable.slug, category));
     if (cat) {
-      conditions.push(eq(productsTable.categoryId, cat.id));
+      // Include this category and all its subcategories
+      const subcats = await db.select({ id: categoriesTable.id }).from(categoriesTable).where(eq(categoriesTable.parentId, cat.id));
+      const allIds = [cat.id, ...subcats.map(s => s.id)];
+      conditions.push(allIds.length === 1 ? eq(productsTable.categoryId, allIds[0]) : inArray(productsTable.categoryId, allIds));
     }
   }
   if (search) {

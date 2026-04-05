@@ -18,13 +18,41 @@ router.get("/categories", async (_req, res): Promise<void> => {
       name: categoriesTable.name,
       slug: categoriesTable.slug,
       imageUrl: categoriesTable.imageUrl,
+      parentId: categoriesTable.parentId,
       productCount: sql<number>`count(${productsTable.id})`,
     })
     .from(categoriesTable)
     .leftJoin(productsTable, eq(categoriesTable.id, productsTable.categoryId))
-    .groupBy(categoriesTable.id, categoriesTable.name, categoriesTable.slug, categoriesTable.imageUrl);
+    .groupBy(categoriesTable.id, categoriesTable.name, categoriesTable.slug, categoriesTable.imageUrl, categoriesTable.parentId);
 
-  res.json(categories.map(c => ({ ...c, productCount: Number(c.productCount) })));
+  res.json(categories.map(c => ({ ...c, productCount: Number(c.productCount), parentId: c.parentId ?? null })));
+});
+
+// Return categories as a tree: parents with their subcategories nested
+router.get("/categories/tree", async (_req, res): Promise<void> => {
+  const all = await db
+    .select({
+      id: categoriesTable.id,
+      name: categoriesTable.name,
+      slug: categoriesTable.slug,
+      imageUrl: categoriesTable.imageUrl,
+      parentId: categoriesTable.parentId,
+      productCount: sql<number>`count(${productsTable.id})`,
+    })
+    .from(categoriesTable)
+    .leftJoin(productsTable, eq(categoriesTable.id, productsTable.categoryId))
+    .groupBy(categoriesTable.id, categoriesTable.name, categoriesTable.slug, categoriesTable.imageUrl, categoriesTable.parentId);
+
+  const flat = all.map(c => ({ ...c, productCount: Number(c.productCount), parentId: c.parentId ?? null }));
+  const parents = flat.filter(c => c.parentId === null);
+  const children = flat.filter(c => c.parentId !== null);
+
+  const tree = parents.map(parent => ({
+    ...parent,
+    subcategories: children.filter(c => c.parentId === parent.id),
+  }));
+
+  res.json(tree);
 });
 
 router.post("/categories", requireAdmin, async (req, res): Promise<void> => {
